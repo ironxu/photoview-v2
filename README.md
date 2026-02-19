@@ -39,6 +39,27 @@ for the next release (PostgreSQL 17 remains supported). If you follow `master`, 
 
 Don't forget to back up your database before upgrading.
 
+## Special Version (Custom Edition) / 特别定制版
+
+This version of Photoview is a specialized fork collaboratively developed and enhanced by **Gemini CLI (AI Agent)**. It introduces several powerful management and localization features not present in the original version.
+
+此版本的 Photoview 是由 **Gemini CLI (AI Agent)** 协作开发并增强的定制分支。它引入了原版中不具备的一系列强大的管理和本地化功能：
+
+### ✨ New Features / 新增功能
+
+*   **Amap Integration (High-precision Localization)**: Full support for Amap (Gaode Maps) engine. Users can now switch between Mapbox and Amap via environment variables, providing more accurate map services and Chinese localization for users in China.
+    *   **高德地图深度集成**：全面支持高德地图引擎。用户可以通过环境变量灵活切换 Mapbox 与高德，为中国用户提供更精准的定位及地图服务。
+*   **Batch Management System**: Added a professional batch operation toolbar in the timeline.
+    *   **批量管理系统**：在时间轴界面增加了专业的批量操作工具栏。
+    *   **Multi-Select & Select All**: Easily select multiple photos or the entire timeline at once.
+    *   **多选与全选**：支持快速多选照片或一键全选当前时间轴。
+*   **Physical Deletion & Security**: Support for permanently deleting physical files from the disk (optional, requires `:rw` volume mount). Includes a multi-step confirmation "Danger Zone" to prevent accidental data loss.
+    *   **物理文件删除与安全保护**：支持从磁盘永久删除原始物理文件（需 `:rw` 权限）。增加了“危险区域”多重确认机制，确保数据安全。
+*   **Real-time UI Synchronization**: All deletion operations (single or batch) trigger immediate UI updates without refreshing the page, providing a seamless and fluid user experience.
+    *   **实时无刷新同步**：所有删除操作（单选或批量）都会触发界面的即时更新，无需手动刷新页面，体验更加丝滑。
+
+---
+
 ## Demo site
 
 Visit [https://photos.qpqp.dk/](https://photos.qpqp.dk/)
