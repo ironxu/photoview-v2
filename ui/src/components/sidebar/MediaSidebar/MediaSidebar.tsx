@@ -1,8 +1,9 @@
-import { gql, useLazyQuery } from '@apollo/client'
+import { gql, useLazyQuery, useMutation } from '@apollo/client'
 import React, { useEffect, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
+import { TrashIcon } from '@heroicons/react/outline'
 import { authToken } from '../../../helpers/authentication'
 import { isNil } from '../../../helpers/utils'
 import { MediaType } from '../../../__generated__/globalTypes'
@@ -31,6 +32,14 @@ import {
   sidebarMediaQuery_media_videoMetadata,
 } from './__generated__/sidebarMediaQuery'
 import { BreadcrumbList } from '../../album/AlbumTitle'
+
+export const DELETE_MEDIA_MUTATION = gql`
+  mutation deleteMedia($id: ID!) {
+    deleteMedia(id: $id) {
+      id
+    }
+  }
+`
 
 export const SIDEBAR_MEDIA_QUERY = gql`
   query sidebarMediaQuery($id: ID!) {
@@ -165,6 +174,27 @@ type SidebarContentProps = {
 const SidebarContent = ({ media, hidePreview }: SidebarContentProps) => {
 	const { updateSidebar } = useContext(SidebarContext)
   const { t } = useTranslation()
+
+  const [deleteMedia] = useMutation(DELETE_MEDIA_MUTATION)
+
+  const handleDelete = () => {
+    if (window.confirm(t('sidebar.media.delete_confirm', 'Are you sure you want to delete this media? This will permanently remove the file from your disk.'))) {
+      deleteMedia({
+        variables: { id: media.id },
+        update: (cache) => {
+          cache.evict({ id: cache.identify({ __typename: 'Media', id: media.id }) })
+          cache.gc()
+        }
+      }).then(() => {
+        updateSidebar(null)
+        // Note: For timeline synchronization, we rely on Apollo cache eviction 
+        // which will trigger updates in components observing the data.
+      }).catch(err => {
+        alert(t('sidebar.media.delete_error', 'Failed to delete media: ') + err.message)
+      })
+    }
+  }
+
   let previewImage = null
   if (media.highRes) previewImage = media.highRes
   else if (media.thumbnail) previewImage = media.thumbnail
@@ -234,6 +264,18 @@ const SidebarContent = ({ media, hidePreview }: SidebarContentProps) => {
       <SidebarPhotoShare id={media.id} />
       <div className="mt-8">
         <SidebarPhotoCover cover_id={media.id} />
+      </div>
+      <div className="mx-4 my-8">
+        <h2 className="uppercase text-xs text-red-600 font-semibold mb-2">
+          {t('sidebar.media.danger_zone', 'Danger Zone')}
+        </h2>
+        <button
+          onClick={handleDelete}
+          className="flex items-center text-red-600 hover:text-red-800 transition-colors duration-200"
+        >
+          <TrashIcon className="w-5 h-5 mr-2" />
+          <span>{t('sidebar.media.delete_media', 'Delete media')}</span>
+        </button>
       </div>
     </div>
   )

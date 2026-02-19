@@ -53,11 +53,13 @@ ENV CGO_ENABLED=1
 
 # Download dependencies
 COPY scripts/set_compiler_env.sh /app/scripts/
-RUN chmod +x /app/scripts/*.sh \
+RUN sed -i 's/\r$//' /app/scripts/*.sh \
+    && chmod +x /app/scripts/*.sh \
     && source /app/scripts/set_compiler_env.sh
 
 COPY scripts/install_*.sh /app/scripts/
-RUN chmod +x /app/scripts/*.sh \
+RUN sed -i 's/\r$//' /app/scripts/*.sh \
+    && chmod +x /app/scripts/*.sh \
     && set -a && source /env && set +a \
     && /app/scripts/install_build_dependencies.sh \
     && /app/scripts/install_runtime_dependencies.sh
@@ -105,7 +107,8 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 COPY scripts/install_runtime_dependencies.sh /app/scripts/
 WORKDIR /dependencies
 RUN --mount=type=bind,from=api,source=/dependencies/,target=/dependencies/ \
-    chmod +x /app/scripts/install_runtime_dependencies.sh \
+    sed -i 's/\r$//' /app/scripts/*.sh \
+    && chmod +x /app/scripts/install_runtime_dependencies.sh \
     # Create a user to run Photoview server
     && groupadd -g 999 photoview \
     && useradd -r -u 999 -g photoview -m photoview \

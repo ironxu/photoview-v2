@@ -1,7 +1,16 @@
+type MapConfiguration {
+  engine: String!
+  mapboxToken: String
+  amapToken: String
+}
+
 extend type Query {
   "Get media owned by the logged in user, returned in GeoJson format"
   myMediaGeoJson: Any! @isAuthorized
 
   "Get the mapbox api token, returns null if mapbox is not enabled"
   mapboxToken: String
+
+  "Get the map configuration, including engine and tokens"
+  mapConfiguration: MapConfiguration!
 }

@@ -120,4 +120,10 @@ extend type Query {
 extend type Mutation {
   "Mark or unmark a media as being a favorite"
   favoriteMedia(mediaId: ID!, favorite: Boolean!): Media! @isAuthorized
+
+  "Delete a media and its physical file"
+  deleteMedia(id: ID!): Media! @isAuthorized
+
+  "Delete multiple media files and their physical files"
+  deleteMediaList(ids: [ID!]!): [Media!]! @isAuthorized
 }

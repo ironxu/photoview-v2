@@ -43,25 +43,33 @@ const TimelineGroupAlbum = ({
       key={media.id}
       media={media}
       selectImage={() => {
-        dispatchMedia({
-          type: 'selectImage',
-          index: {
-            album: albumIndex,
-            date: dateIndex,
-            media: index,
-          },
-        })
-        updateSidebar(<MediaSidebar media={media} />)
+        if (mediaState.selectionMode) {
+          dispatchMedia({ type: 'toggleMediaSelection', id: media.id })
+        } else {
+          dispatchMedia({
+            type: 'selectImage',
+            index: {
+              album: albumIndex,
+              date: dateIndex,
+              media: index,
+            },
+          })
+          updateSidebar(<MediaSidebar media={media} />)
+        }
       }}
       clickPresent={() => {
-        openTimelinePresentMode({
-          dispatchMedia,
-          activeIndex: {
-            album: albumIndex,
-            date: dateIndex,
-            media: index,
-          },
-        })
+        if (mediaState.selectionMode) {
+          dispatchMedia({ type: 'toggleMediaSelection', id: media.id })
+        } else {
+          openTimelinePresentMode({
+            dispatchMedia,
+            activeIndex: {
+              album: albumIndex,
+              date: dateIndex,
+              media: index,
+            },
+          })
+        }
       }}
       clickFavorite={() => {
         toggleFavoriteAction({
@@ -70,6 +78,8 @@ const TimelineGroupAlbum = ({
         })
       }}
       active={media.id === getActiveTimelineImage({ mediaState })?.id}
+      selected={mediaState.selectedMediaIDs.includes(media.id)}
+      selectionMode={mediaState.selectionMode}
     />
   ))
 

@@ -11,6 +11,7 @@ import (
 	"path"
 
 	"github.com/photoview/photoview/api/graphql/auth"
+	"github.com/photoview/photoview/api/graphql/models"
 	"github.com/photoview/photoview/api/utils"
 )
 
@@ -78,4 +79,10 @@ func (r *queryResolver) MapboxToken(ctx context.Context) (*string, error) {
 	}
 
 	return &mapboxTokenEnv, nil
+}
+
+// MapConfiguration is the resolver for the mapConfiguration field.
+func (r *queryResolver) MapConfiguration(ctx context.Context) (*models.MapConfiguration, error) {
+	config := models.GetMapConfiguration()
+	return &config, nil
 }

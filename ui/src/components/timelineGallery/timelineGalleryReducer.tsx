@@ -14,6 +14,8 @@ export interface TimelineGalleryState {
   presenting: boolean
   timelineGroups: TimelineGroup[]
   activeIndex: TimelineMediaIndex
+  selectionMode: boolean
+  selectedMediaIDs: string[]
 }
 
 export type TimelineGalleryAction =
@@ -21,6 +23,11 @@ export type TimelineGalleryAction =
   | { type: 'replaceTimelineGroups'; timeline: myTimeline_myTimeline[] }
   | { type: 'selectImage'; index: TimelineMediaIndex }
   | { type: 'openPresentMode'; activeIndex: TimelineMediaIndex }
+  | { type: 'toggleSelectionMode' }
+  | { type: 'toggleMediaSelection'; id: string }
+  | { type: 'selectAll' }
+  | { type: 'clearSelection' }
+  | { type: 'removeMediaIDs'; ids: string[] }
 
 export function timelineGalleryReducer(
   state: TimelineGalleryState,
@@ -157,6 +164,62 @@ export function timelineGalleryReducer(
       return {
         ...state,
         presenting: false,
+      }
+    }
+    case 'toggleSelectionMode': {
+      return {
+        ...state,
+        selectionMode: !state.selectionMode,
+        selectedMediaIDs: [],
+      }
+    }
+    case 'toggleMediaSelection': {
+      const isSelected = state.selectedMediaIDs.includes(action.id)
+      return {
+        ...state,
+        selectedMediaIDs: isSelected
+          ? state.selectedMediaIDs.filter(id => id !== action.id)
+          : [...state.selectedMediaIDs, action.id],
+      }
+    }
+    case 'selectAll': {
+      const allIDs: string[] = []
+      state.timelineGroups.forEach(group => {
+        group.albums.forEach(album => {
+          album.media.forEach(m => {
+            allIDs.push(m.id)
+          })
+        })
+      })
+      return {
+        ...state,
+        selectedMediaIDs: allIDs,
+      }
+    }
+    case 'clearSelection': {
+      return {
+        ...state,
+        selectedMediaIDs: [],
+      }
+    }
+    case 'removeMediaIDs': {
+      const { ids } = action
+      const newGroups = state.timelineGroups
+        .map(group => ({
+          ...group,
+          albums: group.albums
+            .map(album => ({
+              ...album,
+              media: album.media.filter(m => !ids.includes(m.id)),
+            }))
+            .filter(album => album.media.length > 0),
+        }))
+        .filter(group => group.albums.length > 0)
+
+      return {
+        ...state,
+        timelineGroups: newGroups,
+        selectedMediaIDs: state.selectedMediaIDs.filter(id => !ids.includes(id)),
       }
     }
   }

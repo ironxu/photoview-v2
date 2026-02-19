@@ -230,6 +230,26 @@ func (r *queryResolver) MediaList(ctx context.Context, ids []int) ([]*models.Med
 	return media, nil
 }
 
+// DeleteMedia is the resolver for the deleteMedia field.
+func (r *mutationResolver) DeleteMedia(ctx context.Context, id int) (*models.Media, error) {
+	user := auth.UserFromContext(ctx)
+	if user == nil {
+		return nil, auth.ErrUnauthorized
+	}
+
+	return actions.DeleteMedia(r.DB(ctx), user, id)
+}
+
+// DeleteMediaList is the resolver for the deleteMediaList field.
+func (r *mutationResolver) DeleteMediaList(ctx context.Context, ids []int) ([]*models.Media, error) {
+	user := auth.UserFromContext(ctx)
+	if user == nil {
+		return nil, auth.ErrUnauthorized
+	}
+
+	return actions.DeleteMediaList(r.DB(ctx), user, ids)
+}
+
 // Media returns api.MediaResolver implementation.
 func (r *Resolver) Media() api.MediaResolver { return &mediaResolver{r} }
 

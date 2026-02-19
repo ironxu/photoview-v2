@@ -33,7 +33,7 @@ const LazyPhoto = (photoProps: LazyPhotoProps) => {
   return <StyledPhoto {...photoProps} lazyLoading />
 }
 
-const PhotoOverlay = styled.div<{ active: boolean }>`
+const PhotoOverlay = styled.div<{ active: boolean; selected: boolean }>`
   width: 100%;
   height: 100%;
   position: absolute;
@@ -46,6 +46,25 @@ const PhotoOverlay = styled.div<{ active: boolean }>`
       outline: 4px solid rgba(65, 131, 196, 0.6);
       outline-offset: -4px;
     `}
+
+  ${({ selected }) =>
+    selected &&
+    `
+      background-color: rgba(65, 131, 196, 0.3);
+      outline: 4px solid #3b82f6;
+      outline-offset: -4px;
+    `}
+`
+
+const SelectionCheck = styled.div`
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background-color: #3b82f6;
+  border-radius: 50%;
+  padding: 2px;
+  color: white;
+  z-index: 10;
 `
 
 const HoverIcon = styled.button`
@@ -139,6 +158,8 @@ const VideoThumbnailIcon = styled(VideoThumbnailIconSVG)`
 type MediaThumbnailProps = {
   media: MediaGalleryFields
   active: boolean
+  selected?: boolean
+  selectionMode?: boolean
   selectImage(): void
   clickPresent(): void
   clickFavorite(): void
@@ -147,12 +168,14 @@ type MediaThumbnailProps = {
 export const MediaThumbnail = ({
   media,
   active,
+  selected = false,
+  selectionMode = false,
   selectImage,
   clickPresent,
   clickFavorite,
 }: MediaThumbnailProps) => {
   let heartIcon = null
-  if (media.favorite !== undefined) {
+  if (media.favorite !== undefined && !selectionMode) {
     heartIcon = (
       <FavoriteIcon
         favorite={media.favorite}
@@ -196,14 +219,23 @@ export const MediaThumbnail = ({
       >
         <LazyPhoto src={media.thumbnail?.url} blurhash={media.blurhash} />
       </div>
-      <PhotoOverlay active={active}>
+      {selected && (
+        <SelectionCheck>
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+          </svg>
+        </SelectionCheck>
+      )}
+      <PhotoOverlay active={active} selected={selected}>
         {videoIcon}
-        <SidebarIcon
-          onClick={e => {
-            e.stopPropagation()
-            selectImage()
-          }}
-        />
+        {!selectionMode && (
+          <SidebarIcon
+            onClick={e => {
+              e.stopPropagation()
+              selectImage()
+            }}
+          />
+        )}
         {heartIcon}
       </PhotoOverlay>
     </MediaContainer>

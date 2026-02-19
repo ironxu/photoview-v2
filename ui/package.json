@@ -23,9 +23,11 @@
     "extractTranslations": "i18next -c i18next-parser.config.js"
   },
   "dependencies": {
+    "@amap/amap-jsapi-loader": "^1.0.1",
     "@apollo/client": "^3.6.9",
     "@babel/preset-typescript": "^7.18.6",
     "@headlessui/react": "^1.6.6",
+    "@heroicons/react": "^1.0.6",
     "@types/geojson": "^7946.0.8",
     "@types/jest": "^28.1.4",
     "@types/js-cookie": "^3.0.6",

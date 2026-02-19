@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { isNil } from '../../../helpers/utils'
-import useMapboxMap from '../../mapbox/MapboxMap'
+import { useUnifiedMap } from '../../map/Map'
 import { SidebarSection, SidebarSectionTitle } from '../SidebarComponents'
 import { sidebarMediaQuery_media_exif_coordinates } from './__generated__/sidebarMediaQuery'
 
@@ -12,34 +12,35 @@ type MediaSidebarMapProps = {
 const MediaSidebarMap = ({ coordinates }: MediaSidebarMapProps) => {
   const { t } = useTranslation()
 
-  const { mapContainer, mapboxToken } = useMapboxMap({
+  const { mapContainer, token, loading } = useUnifiedMap({
     mapboxOptions: {
       interactive: false,
       zoom: 12,
-      center: {
-        lat: coordinates.latitude,
-        lng: coordinates.longitude,
-      },
+      center: [coordinates.longitude, coordinates.latitude],
+    },
+    amapOptions: {
+      zoom: 12,
+      center: [coordinates.longitude, coordinates.latitude],
+      dragEnable: false,
+      zoomEnable: false,
     },
     configureMapbox: (map, mapboxLibrary) => {
-      // todo
-      map.addControl(
-        new mapboxLibrary.NavigationControl({ showCompass: false })
-      )
-
       const centerMarker = new mapboxLibrary.Marker({
         color: 'red',
         scale: 0.8,
       })
-      centerMarker.setLngLat({
-        lat: coordinates.latitude,
-        lng: coordinates.longitude,
-      })
+      centerMarker.setLngLat([coordinates.longitude, coordinates.latitude])
       centerMarker.addTo(map)
+    },
+    configureAmap: (map, amapLibrary) => {
+      const marker = new amapLibrary.Marker({
+        position: [coordinates.longitude, coordinates.latitude],
+      })
+      map.add(marker)
     },
   })
 
-  if (isNil(mapboxToken)) {
+  if (loading || isNil(token)) {
     return null
   }
 

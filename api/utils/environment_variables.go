@@ -39,6 +39,8 @@ const (
 	EnvDisableVideoEncoding      EnvironmentVariable = "PHOTOVIEW_DISABLE_VIDEO_ENCODING"
 	EnvDisableRawProcessing      EnvironmentVariable = "PHOTOVIEW_DISABLE_RAW_PROCESSING"
 	EnvVideoHardwareAcceleration EnvironmentVariable = "PHOTOVIEW_VIDEO_HARDWARE_ACCELERATION"
+	EnvMapEngine                 EnvironmentVariable = "PHOTOVIEW_MAP_ENGINE"
+	EnvAmapToken                 EnvironmentVariable = "AMAP_TOKEN"
 )
 
 // GetName returns the name of the environment variable itself

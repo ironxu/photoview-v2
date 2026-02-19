@@ -1,0 +1,10 @@
+services:
+  db:
+    image: mariadb:10.5
+    environment:
+      - MYSQL_DATABASE=photoview_test
+      - MYSQL_USER=test_user
+      - MYSQL_PASSWORD=test_pass
+      - MYSQL_ALLOW_EMPTY_PASSWORD=yes
+    ports:
+      - '3307:3306'

@@ -1,0 +1,106 @@
+version: "3"
+
+services:
+  # 1. qBittorrent 下载（下载文件统一到 ext4 分区）
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=Asia/Shanghai
+      - WEBUI_PORT=8080
+    volumes:
+      # 配置文件：ext4 分区统一路径
+      - /mnt/ext4_14t/docker_data/config/qbittorrent:/config
+      # 下载文件：ext4 分区统一路径
+      - /mnt/ext4_14t/docker_data/downloads:/downloads
+    ports:
+      - 8080:8080
+      - 6881:6881
+      - 6881:6881/udp
+    restart: unless-stopped
+    mem_limit: 300m
+
+  # 2. Syncthing 同步（相册数据统一到 ext4 分区）
+  syncthing:
+    image: lscr.io/linuxserver/syncthing:latest
+    container_name: syncthing
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=Asia/Shanghai
+      - GOGC=20
+      - GOMAXPROCS=1
+    volumes:
+      # 配置文件：ext4 分区统一路径
+      - /mnt/ext4_14t/docker_data/config/syncthing:/config
+      # 相册数据：ext4 分区统一路径
+      - /mnt/ext4_14t/docker_data/photos:/data/Photos
+    ports:
+      - 8384:8384
+      - 22000:22000/tcp
+      - 22000:22000/udp
+    restart: unless-stopped
+    mem_limit: 250m
+
+  # 3. MariaDB 数据库（数据库文件统一到 ext4 分区）
+  db:
+    image: mariadb:10.5
+    container_name: photoview_db
+    environment:
+      - MYSQL_DATABASE=photoview
+      - MYSQL_USER=photoview
+      - MYSQL_PASSWORD=photosecret
+      - MYSQL_RANDOM_ROOT_PASSWORD=1
+    volumes:
+      # 数据库文件：ext4 分区统一路径
+      - /mnt/ext4_14t/docker_data/config/photoview_db:/var/lib/mysql
+    restart: unless-stopped
+    mem_limit: 150m
+
+  # 4. Photoview 相册（缓存+相册数据统一到 ext4 分区）
+  photoview:
+    image: viktorstrate/photoview:2
+    container_name: photoview
+    depends_on:
+      - db
+    environment:
+      - PHOTOVIEW_DATABASE_DRIVER=mysql
+      - PHOTOVIEW_MYSQL_URL=photoview:photosecret@tcp(db)/photoview
+      - PHOTOVIEW_MEDIA_CACHE=/app/cache
+      - MAPBOX_TOKEN=""
+    volumes:
+      # 缓存文件：ext4 分区统一路径
+      - /mnt/ext4_14t/docker_data/cache:/app/cache
+      # 相册数据：ext4 分区统一路径（ro 只读，保护数据）
+      - /mnt/ext4_14t/docker_data/photos:/photos:ro
+    ports:
+      - 8000:80
+    restart: unless-stopped
+    mem_limit: 300m
+
+  # 5. ZeroClaw AI 助手
+  zeroclaw:
+    image: ghcr.io/zeroclaw-labs/zeroclaw:latest
+    container_name: zeroclaw
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=Asia/Shanghai
+      - ZEROLAW_API_KEY=sk-你的 MiniMax API Key
+      - ZEROLAW_PROVIDER=custom
+      - ZEROLAW_MODEL=MiniMax-M2.1
+      - ZEROLAW_BASE_URL=https://api.minimaxi.chat/v1
+    volumes:
+      # 配置文件
+      - /mnt/ext4_14t/docker_data/config/zeroclaw:/root/.zeroclaw
+      # 工作区（可选，限制访问范围）
+      - /mnt/ext4_14t/docker_data/workspace:/workspace
+    ports:
+      - 8081:8080  # 避免与 qbittorrent 的 8080 冲突
+    restart: unless-stopped
+    mem_limit: 100m  # 限制内存
+    depends_on:
+      - db  # 如果需要访问数据库
+root@armbian:/data/docker#
